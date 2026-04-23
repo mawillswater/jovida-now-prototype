@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Jovida · 今天</title>
+<style>
+:root{
+  --bg:#F6F1EA;
+  --cream:#FFFBF4;
+  --ink:#2B2320;
+  --ink-2:#6B5F58;
+  --ink-3:#A99E97;
+  --line:#EDE5DA;
+  --ai:#7C6CE0;
+  --ai-bg:#EEEBFB;
+  --skin:#E08CA0;
+  --skin-bg:#FBEAF0;
+  --slim:#7AB58B;
+  --slim-bg:#E9F3EC;
+  --taste:#D4A04A;
+  --taste-bg:#F6ECD6;
+  --sun:#F5B53A;
+  --sun-soft:#F7D27A;
+  --jar-blue:#B8D9E6;
+  --accent:#FF7A59;
+  --shadow: 0 6px 22px rgba(70,50,30,.08);
+  --shadow-lg: 0 20px 60px rgba(70,50,30,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:#EFE8DE;}
+body{min-height:100vh;display:flex;justify-content:center;align-items:flex-start;background:
+  radial-gradient(1200px 600px at 10% -10%, #F7E8CF 0%, transparent 60%),
+  radial-gradient(1000px 600px at 110% 10%, #E6D8F0 0%, transparent 60%),
+  #EFE8DE;}
+
+.phone{
+  width:100%;max-width:430px;min-height:100vh;
+  background:var(--bg);position:relative;overflow:hidden;
+  box-shadow:var(--shadow-lg);
+}
+@media(min-width:640px){
+  .phone{margin:32px 0;border-radius:42px;min-height:900px;max-height:900px;border:10px solid #1c1917;}
+  body{align-items:center}
+}
+
+.screen{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  opacity:0;pointer-events:none;transform:translateX(20px);
+  transition:opacity .25s ease, transform .25s ease;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:40px;
+}
+.screen.active{opacity:1;pointer-events:auto;transform:translateX(0)}
+.screen::-webkit-scrollbar{display:none}
+
+/* ======= top bar ======= */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  backdrop-filter:saturate(120%) blur(12px);
+  -webkit-backdrop-filter:saturate(120%) blur(12px);
+  background:rgba(246,241,234,.82);
+  padding:16px 18px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  border-bottom:1px solid rgba(0,0,0,.03);
+}
+.greet{display:flex;gap:10px;align-items:center;min-width:0}
+.greet img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:var(--shadow)}
+.greet .hello{font-weight:700;font-size:14px;line-height:1.1}
+.greet .date{font-size:11px;color:var(--ink-3);margin-top:2px}
+
+.trophies{display:flex;gap:8px}
+.pill{
+  display:flex;align-items:center;gap:5px;
+  height:32px;padding:0 11px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);
+  font-weight:700;font-size:12.5px;cursor:pointer;
+  transition:transform .15s ease;
+}
+.pill:active{transform:scale(.96)}
+.pill.streak{color:#E8671B;background:linear-gradient(180deg,#FFF3E3,#FFE6C8)}
+.pill.jar{padding:0 9px 0 5px}
+.pill.jar .mini-jar{width:22px;height:24px}
+
+/* ======= hero ======= */
+.hero{padding:10px 18px 0}
+.hero h1{margin:8px 0 2px;font-size:22px;letter-spacing:-.3px}
+.hero .sub{font-size:12.5px;color:var(--ink-2);margin-bottom:14px;line-height:1.5}
+
+.progress-card{
+  background:#fff;border-radius:18px;padding:12px;
+  display:flex;gap:10px;align-items:center;
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.progress-card::before{
+  content:"";position:absolute;right:-30px;bottom:-30px;width:120px;height:120px;
+  background:radial-gradient(closest-side,#FFE8B8,transparent 70%);opacity:.6;pointer-events:none;
+}
+.progress-card img.ip-sm{width:44px;height:44px;border-radius:50%;background:#FFF6E1;box-shadow:var(--shadow);flex-shrink:0}
+.progress-card .bubble{flex:1;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.progress-card .bubble b{color:var(--accent)}
+.progress-bar{height:6px;background:#F1EADF;border-radius:999px;overflow:hidden;margin-top:6px}
+.progress-bar .fill{
+  height:100%;background:linear-gradient(90deg,#F5B53A,#E8671B);
+  border-radius:999px;transition:width .6s cubic-bezier(.2,.8,.2,1);
+}
+.progress-card .meta{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-3);margin-top:5px}
+
+/* ======= section title ======= */
+.sec-title{
+  display:flex;align-items:baseline;justify-content:space-between;
+  padding:18px 18px 8px;
+}
+.sec-title h2{margin:0;font-size:15.5px;letter-spacing:-.2px}
+.sec-title .link{font-size:11.5px;color:var(--ink-3)}
+
+/* ======= goals chip row ======= */
+.goals{display:flex;gap:6px;overflow-x:auto;padding:8px 18px 2px}
+.goals::-webkit-scrollbar{display:none}
+.goals .g{flex-shrink:0;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+
+/* ======= NOW hero — the one recommended task ======= */
+.now-hero{
+  margin:14px;padding:14px 14px 14px 12px;
+  background:linear-gradient(135deg,#FFECC7,#FFDFA3 70%,#FFD38A);
+  border-radius:22px;border:1px solid #F3DFB6;
+  box-shadow:0 14px 30px rgba(200,140,40,.18);
+  display:flex;gap:10px;align-items:center;
+  position:relative;overflow:hidden;
+}
+.now-hero::before{
+  content:"";position:absolute;right:-30px;bottom:-40px;width:180px;height:180px;
+  background:radial-gradient(closest-side,rgba(255,255,255,.6),transparent 70%);pointer-events:none;
+}
+.now-hero .now-ip{
+  width:90px;flex-shrink:0;
+  filter:drop-shadow(0 6px 12px rgba(110,70,20,.2));
+  animation:bob 3s ease-in-out infinite;position:relative;z-index:1;
+}
+.now-hero .now-body{flex:1;min-width:0;position:relative;z-index:1}
+.now-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10px;font-weight:800;letter-spacing:1px;
+  background:#2B2320;color:#FFD38A;padding:3px 9px;border-radius:999px;
+}
+.now-hero h2{margin:7px 0 3px;font-size:17px;letter-spacing:-.3px;color:#4E3710;line-height:1.2}
+.now-hero .reason{margin:0 0 8px;font-size:11.5px;color:#6A4B1C;line-height:1.45}
+.now-meta{display:flex;align-items:center;gap:5px;font-size:11px;color:#6A4B1C;font-weight:700;margin-bottom:10px}
+.now-meta .sun-xs{width:14px;height:14px}
+.now-meta .dot{opacity:.5;margin:0 2px}
+.now-cta{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#2B2320;color:#fff;border:none;
+  padding:9px 15px;border-radius:999px;
+  font-size:12.5px;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 10px rgba(0,0,0,.18);
+}
+.now-hero.done{background:linear-gradient(135deg,#E9F5DC,#D6E9C0)}
+.now-hero.done .now-tag{background:#5C8944;color:#fff}
+.now-hero.done h2{color:#2F4A1B}
+
+/* ======= compact task card ======= */
+.task-list{display:flex;flex-direction:column;gap:8px;padding:0 14px}
+.task{
+  position:relative;background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;
+  box-shadow:0 2px 8px rgba(70,50,30,.04);
+  display:flex;gap:12px;align-items:center;
+  cursor:pointer;transition:transform .12s ease, background .2s ease;
+  overflow:hidden;
+}
+.task:active{transform:scale(.99)}
+.task.done{background:linear-gradient(180deg,#F4FAEE,#F0F7EA);border-color:#D9E5CA}
+.task.done h3{color:var(--ink-3);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+
+.t-icon{
+  width:42px;height:42px;border-radius:13px;flex-shrink:0;
+  display:grid;place-items:center;font-size:20px;
+  position:relative;
+}
+.t-icon.ai{background:var(--ai-bg)}
+.t-icon.skin{background:var(--skin-bg)}
+.t-icon.slim{background:var(--slim-bg)}
+.t-icon.taste{background:var(--taste-bg)}
+.task.done .t-icon{background:#D9E8C8}
+.task.done .t-icon span{visibility:hidden}
+.task.done .t-icon::after{
+  content:"✓";position:absolute;inset:0;
+  display:grid;place-items:center;color:#5C8944;font-weight:800;font-size:20px;
+}
+
+.t-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.t-body h3{
+  margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.2px;line-height:1.3;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.tag{
+  display:inline-flex;align-items:center;
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;
+  letter-spacing:.1px;flex-shrink:0;
+}
+.tag-ai{background:var(--ai-bg);color:var(--ai)}
+.tag-skin{background:var(--skin-bg);color:var(--skin)}
+.tag-slim{background:var(--slim-bg);color:var(--slim)}
+.tag-taste{background:var(--taste-bg);color:var(--taste)}
+.tag-hot{background:#FFE6C8;color:#8A5A10}
+
+.t-meta{
+  margin:0;font-size:11px;color:var(--ink-3);
+  display:flex;align-items:center;gap:6px;line-height:1.2;
+}
+.t-meta .sep{opacity:.45}
+.t-meta .stars{display:inline-flex;gap:1px}
+.t-meta .sun-xs{width:13px;height:13px}
+
+.t-right{flex-shrink:0;display:flex;align-items:center;gap:2px;color:var(--ink-3);font-size:17px}
+
+/* ======= goal resource sections ======= */
+.goal-res{margin-top:8px}
+.goal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px 8px;
+}
+.goal-head .left{display:flex;align-items:center;gap:8px}
+.goal-head .left .dot{width:8px;height:8px;border-radius:50%}
+.goal-head .left h3{margin:0;font-size:14px;font-weight:700;letter-spacing:-.2px}
+.goal-head .g-count{font-size:11px;color:var(--ink-3)}
+.dot.ai{background:var(--ai)}
+.dot.skin{background:var(--skin)}
+.dot.slim{background:var(--slim)}
+.dot.taste{background:var(--taste)}
+
+.goal-scroll{
+  display:flex;gap:10px;overflow-x:auto;padding:0 14px 4px;
+  scroll-snap-type:x mandatory;
+}
+.goal-scroll::-webkit-scrollbar{display:none}
+
+.res-tile{
+  flex:0 0 148px;scroll-snap-align:start;
+  background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;
+  box-shadow:0 2px 8px rgba(70,50,30,.04);cursor:pointer;
+  transition:transform .12s ease;
+}
+.res-tile:active{transform:scale(.985)}
+.res-tile .pic{width:100%;height:80px;border-radius:10px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:28px}
+.res-tile .kind{
+  display:inline-block;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:999px;
+  background:#F3EBE0;color:var(--ink-2);margin-top:8px;letter-spacing:.1px;
+}
+.res-tile h4{margin:6px 0 2px;font-size:13px;line-height:1.3;letter-spacing:-.1px}
+.res-tile p{margin:0;font-size:10.5px;color:var(--ink-2);line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.res-tile .meta{font-size:10px;color:var(--ink-3);margin-top:5px}
+
+/* ======= detail screens ======= */
+.det-head{
+  padding:16px 18px 8px;display:flex;align-items:center;gap:10px;
+  position:sticky;top:0;background:linear-gradient(180deg,var(--bg) 70%, rgba(246,241,234,0));
+  z-index:20;
+}
+.back{
+  width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);
+  display:grid;place-items:center;font-size:16px;box-shadow:var(--shadow);cursor:pointer;
+}
+.det-head h1{margin:0;font-size:18px;letter-spacing:-.3px;flex:1}
+.det-head .reward{
+  display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:700;color:var(--taste);
+}
+
+.det-intro{
+  margin:2px 14px 12px;padding:10px 12px;
+  background:linear-gradient(135deg,#FFF6E1,#FFECC7);
+  border-radius:14px;display:flex;gap:9px;align-items:flex-start;
+  border:1px solid #F6E3B6;
+}
+.det-intro img{width:34px;height:34px;border-radius:50%;flex-shrink:0;background:#fff}
+.det-intro p{margin:0;font-size:12px;color:#6A4B1C;line-height:1.5}
+
+/* ======= AI news list ======= */
+.news-list{list-style:none;margin:0;padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.news{
+  background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;
+  display:flex;gap:10px;cursor:pointer;transition:transform .12s ease, opacity .2s ease;
+  align-items:center;
+}
+.news:active{transform:scale(.99)}
+.news .thumb{
+  width:56px;height:56px;border-radius:11px;flex-shrink:0;
+  background-size:cover;background-position:center;
+}
+.news .info{flex:1;min-width:0}
+.news h4{margin:0;font-size:13.5px;line-height:1.3;letter-spacing:-.2px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.news .row{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:10.5px;color:var(--ink-3)}
+.news .read-tag{
+  font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;
+  background:#E4EFD7;color:#5C8944;
+}
+.news.read{opacity:.55}
+.news.read h4{color:var(--ink-3)}
+
+/* news detail */
+.news-hero{
+  margin:0 14px 12px;border-radius:16px;overflow:hidden;aspect-ratio:16/10;
+  background:#D8CFC2;box-shadow:var(--shadow);
+}
+.news-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.news-article{padding:0 18px 20px}
+.news-article h1{margin:0 0 6px;font-size:19px;letter-spacing:-.3px;line-height:1.3}
+.news-article .byline{font-size:11.5px;color:var(--ink-3);margin:0 0 14px}
+.news-article p{margin:0 0 10px;font-size:14px;line-height:1.7;color:var(--ink)}
+
+/* ======= routine list ======= */
+.routine{padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.step{
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:10px 12px;display:flex;gap:12px;align-items:center;cursor:pointer;
+  transition:all .2s ease;
+}
+.step .box{
+  width:22px;height:22px;border-radius:7px;border:1.8px solid var(--ink-3);
+  flex-shrink:0;display:grid;place-items:center;color:transparent;font-size:13px;transition:all .2s ease;
+}
+.step h4{margin:0;font-size:13.5px;letter-spacing:-.2px}
+.step p{margin:1px 0 0;font-size:11px;color:var(--ink-2);line-height:1.3}
+.step.done{background:#F3F8EE;border-color:#D7E6C6}
+.step.done .box{background:var(--slim);border-color:var(--slim);color:#fff}
+.step.done h4{color:var(--ink-3);text-decoration:line-through}
+
+/* ======= upload ======= */
+.uploader{
+  margin:0 14px;padding:18px;border-radius:16px;
+  background:#fff;border:1.5px dashed #D9C9B5;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  cursor:pointer;transition:all .2s ease;text-align:center;
+}
+.uploader:hover{border-color:var(--taste);background:#FFFBF0}
+.uploader .ico{width:48px;height:48px;border-radius:50%;background:#FFF1D4;display:grid;place-items:center;font-size:22px}
+.uploader b{font-size:14px;letter-spacing:-.2px}
+.uploader span{font-size:11.5px;color:var(--ink-2)}
+.uploader input{display:none}
+
+.uploaded{
+  margin:0 14px 12px;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:12px;box-shadow:var(--shadow);
+}
+.uploaded .preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.uploaded .preview-grid .cell{
+  aspect-ratio:1/1;border-radius:10px;background:#EFE4D2;background-size:cover;background-position:center;
+}
+.feedback{
+  background:linear-gradient(135deg,#FFF6E1,#FDEBD0);
+  border-radius:12px;padding:10px;display:flex;gap:9px;align-items:flex-start;
+  border:1px solid #F3DFB6;
+}
+.feedback img{width:34px;height:34px;border-radius:50%;background:#fff;flex-shrink:0}
+.feedback .text{font-size:12px;line-height:1.55;color:#5E451F}
+.feedback .text b{color:#E8671B}
+
+/* ======= art ======= */
+.art-hero{
+  margin:0 14px 12px;border-radius:16px;overflow:hidden;position:relative;
+  box-shadow:var(--shadow);aspect-ratio:4/3;background:#D8CFC2;
+}
+.art-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.art-hero .caption{position:absolute;left:0;right:0;bottom:0;padding:14px;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.6));color:#fff;}
+.art-hero h2{margin:0;font-size:17px;letter-spacing:-.3px}
+.art-hero p{margin:2px 0 0;font-size:11.5px;opacity:.9}
+.art-body{padding:0 18px 20px;font-size:13.5px;line-height:1.75;color:var(--ink)}
+.art-body p{margin:0 0 10px}
+.art-body .pull{font-size:15px;color:var(--ai);font-style:italic;border-left:3px solid var(--ai);
+  padding-left:10px;margin:14px 0;}
+.read-progress{
+  position:sticky;bottom:0;background:rgba(246,241,234,.92);
+  backdrop-filter:blur(10px);padding:10px 14px;margin-top:8px;
+  border-top:1px solid var(--line);
+  display:flex;gap:10px;align-items:center;
+}
+.read-progress .bar{flex:1;height:5px;background:#ECE3D3;border-radius:999px;overflow:hidden}
+.read-progress .bar .f{height:100%;background:var(--ai);width:0%;transition:width .1s ease}
+.read-progress .label{font-size:11px;color:var(--ink-2);font-weight:700}
+
+/* detail reco inside task detail */
+.detail-reco{margin-top:22px;padding:16px 0 10px;border-top:1px solid var(--line)}
+.detail-reco h3{margin:0 18px 4px;font-size:14.5px;letter-spacing:-.2px}
+.detail-reco .reco-sub{margin:0 18px 10px;font-size:11.5px;color:var(--ink-3)}
+
+/* ======= jar screen ======= */
+.jar-screen{background:linear-gradient(180deg,#F6F1EA 0%,#ECE4F7 100%)}
+.jar-top{padding:16px 18px 4px;display:flex;align-items:center;justify-content:space-between}
+.jar-top h1{margin:0;font-size:20px;letter-spacing:-.3px}
+.month-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;
+  font-size:12px;font-weight:700;
+}
+.jar-wrap{position:relative;margin:6px auto 0;width:82%;aspect-ratio:1/1.15}
+.jar-lid{
+  position:absolute;top:0;left:50%;transform:translateX(-30%) rotate(-14deg);
+  width:70%;height:14%;
+  background:linear-gradient(180deg,#F5C96B,#C48B1F 70%,#8A5A10);
+  border-radius:999px/80%;
+  box-shadow:0 10px 20px rgba(0,0,0,.12), inset 0 -4px 0 rgba(0,0,0,.15), inset 0 4px 0 rgba(255,255,255,.35);
+  z-index:3;
+}
+.jar-body{
+  position:absolute;top:14%;left:0;width:100%;height:86%;
+  background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.35));
+  border-radius:20% / 10% 10% 10% 10%;
+  border:2px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 0 40px rgba(255,255,255,.8), 0 20px 40px rgba(180,160,200,.2);
+  backdrop-filter:blur(2px);overflow:hidden;
+}
+.jar-body::before{
+  content:"";position:absolute;left:10%;top:8%;width:18%;height:70%;
+  background:linear-gradient(180deg,rgba(255,255,255,.7),transparent);
+  border-radius:50%;filter:blur(4px);
+}
+.jar-fill{
+  position:absolute;inset:0;display:flex;flex-wrap:wrap-reverse;
+  align-items:flex-start;justify-content:center;gap:2px;padding:8px;
+  align-content:flex-start;flex-direction:row-reverse;
+}
+.jar-fill .star-ico{
+  width:32px;height:32px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.1));
+  transform:rotate(var(--r,0deg));margin:-4px;
+}
+.jar-stats{
+  margin:12px 14px 0;background:#fff;border-radius:18px;padding:14px;
+  box-shadow:var(--shadow);border:1px solid var(--line);
+}
+.jar-stats .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.jar-stats .col .icn{width:38px;height:38px;margin:0 auto}
+.jar-stats .col b{display:block;font-size:13px;margin-top:4px}
+.jar-stats .col .num{
+  display:inline-block;background:var(--sun-soft);color:#8A5A10;
+  font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 10px;margin-top:3px;
+}
+.jar-stats .col.blue .num{background:#DEEAEF;color:#5A768A}
+.jar-stats .col.bronze .num{background:#ECD4BE;color:#8A5A35}
+.jar-stats .freq{display:flex;align-items:flex-end;justify-content:space-between;gap:2px;height:44px;margin-top:12px}
+.jar-stats .freq .bar{flex:1;background:var(--jar-blue);border-radius:999px;opacity:.8}
+.jar-stats .freq .bar.b{background:#CFB89B}
+.jar-stats .freq .bar.g{background:var(--sun-soft)}
+.jar-stats .freq .bar.muted{background:#E9DFCE;opacity:.5}
+.jar-stats .caption{text-align:center;font-size:10.5px;color:var(--ink-3);margin-top:5px}
+
+/* ======= floating IP ======= */
+.ip-float{
+  position:absolute;right:12px;bottom:20px;z-index:40;
+  width:66px;cursor:pointer;
+  animation:bob 3.2s ease-in-out infinite;
+  display:none;
+}
+.ip-float img{width:100%;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.15))}
+.screen.active .ip-float{display:block}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+.star-fly{position:fixed;width:26px;height:26px;z-index:1000;pointer-events:none;
+  filter:drop-shadow(0 4px 8px rgba(245,181,58,.5));}
+.toast{
+  position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-20px);
+  background:#2B2320;color:#fff;padding:9px 16px;border-radius:999px;
+  font-size:12.5px;font-weight:700;z-index:2000;box-shadow:var(--shadow-lg);
+  opacity:0;transition:all .3s cubic-bezier(.2,.8,.2,1);
+  display:flex;gap:8px;align-items:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.phone .toast{position:absolute}
+.confetti{position:fixed;width:9px;height:13px;border-radius:2px;pointer-events:none;z-index:1500}
+.phone .confetti{position:absolute}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+<!-- ======= HOME ======= -->
+<section class="screen active" id="screen-home">
+  <header class="topbar">
+    <div class="greet">
+      <img src="ip.png" alt="">
+      <div>
+        <div class="hello">嗨，希希 👋</div>
+        <div class="date">4 月 22 日 · 周三</div>
+      </div>
+    </div>
+    <div class="trophies">
+      <div class="pill streak">🔥 <span id="streak-num">7</span></div>
+      <div class="pill jar" onclick="go('screen-jar')">
+        <div class="mini-jar">
+          <svg viewBox="0 0 26 28" fill="none" style="width:100%;height:100%">
+            <ellipse cx="13" cy="4" rx="9" ry="2.4" fill="#C48B1F"/>
+            <rect x="3.5" y="5" width="19" height="21" rx="3" fill="rgba(255,255,255,.8)" stroke="#C7B89F" stroke-width="1.2"/>
+            <circle cx="9" cy="20" r="2.1" fill="#F5B53A"/>
+            <circle cx="14" cy="21.5" r="2" fill="#B8D9E6"/>
+            <circle cx="18" cy="19.5" r="1.8" fill="#F5B53A"/>
+            <circle cx="11" cy="16" r="1.5" fill="#B8D9E6"/>
+          </svg>
+        </div>
+        <span>×<span id="star-total">18</span></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1>今天想先做哪一件？</h1>
+    <p class="sub">完成任意任务 → <b>连胜 +1</b>，收集星星 🌟 到罐子里</p>
+    <div class="progress-card">
+      <img src="ip.png" class="ip-sm" alt="">
+      <div class="bubble">
+        <div>今天已完成 <b><span id="done-count">0</span> / 6</b> · 解锁「完美一天」还差 <span id="remain-count">6</span> 个</div>
+        <div class="progress-bar"><div class="fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="meta"><span><span id="got-stars">0</span> / 11 星</span><span id="streak-hint">连胜 7 天</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="goals">
+    <span class="g tag-ai">跟上 AI 时代</span>
+    <span class="g tag-skin">护肤 · 提升肤质</span>
+    <span class="g tag-slim">减肥 · 体态管理</span>
+    <span class="g tag-taste">提升审美</span>
+  </div>
+
+  <!-- NOW: the one recommended task -->
+  <div class="now-hero" id="now-hero">
+    <img src="ip.png" class="now-ip" alt="">
+    <div class="now-body">
+      <span class="now-tag" id="now-tag">⚡ NOW · 现在就做这个</span>
+      <h2 id="now-title">先来一套晨间护肤</h2>
+      <p class="reason" id="now-reason">8:15 刚起床，现在做完再吃早饭状态最对；今天脸颊数据偏红，routine 里 Jovida 给你加了修护精华那一步。</p>
+      <div class="now-meta" id="now-meta">
+        <svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-blue"/></svg>
+        <svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-blue"/></svg>
+        <span class="dot">·</span>
+        <span>6 步 · 约 4 分钟</span>
+      </div>
+      <button class="now-cta" id="now-cta" onclick="go('screen-skincare')">开始 routine →</button>
+    </div>
+  </div>
+
+  <!-- TASK AREA -->
+  <div class="sec-title"><h2>今日任务</h2><span class="link">按目标筛选</span></div>
+
+  <div class="task-list">
+
+    <article class="task" data-task="ai-news" data-stars="2" data-label="浏览了今天的 AI 新闻" onclick="openAi()">
+      <div class="t-icon ai"><span>📰</span></div>
+      <div class="t-body">
+        <h3>读今天的 AI 新闻 <span class="tag tag-ai">AI 时代</span></h3>
+        <p class="t-meta"><span class="stars"><svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-blue"/></svg><svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-blue"/></svg></span><span class="sep">·</span><span>5 条 · 4 min</span></p>
+      </div>
+      <div class="t-right">›</div>
+    </article>
+
+    <article class="task" data-task="skincare" data-stars="2" data-label="完成护肤 routine" onclick="go('screen-skincare')">
+      <div class="t-icon skin"><span>🧴</span></div>
+      <div class="t-body">
+        <h3>做今天的护肤 routine <span class="tag tag-skin">护肤</span></h3>
+        <p class="t-meta"><span class="stars"><svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-blue"/></svg><svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-blue"/></svg></span><span class="sep">·</span><span>6 步 · 晨间</span></p>
+      </div>
+      <div class="t-right">›</div>
+    </article>
+
+    <article class="task" data-task="crush" data-stars="3" data-label="上传和 crush 的聊天记录" onclick="go('screen-crush')">
+      <div class="t-icon taste"><span>💌</span></div>
+      <div class="t-body">
+        <h3>给 Agent 传和 crush 的聊天 <span class="tag tag-hot">今日重点</span></h3>
+        <p class="t-meta"><span class="stars"><svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-gold"/></svg><svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-gold"/></svg><svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-gold"/></svg></span><span class="sep">·</span><span>上传截图 · Agent 给建议</span></p>
+      </div>
+      <div class="t-right">›</div>
+    </article>
+
+    <article class="task" data-task="skin-photo" data-stars="1" data-label="上传今日皮肤状态" onclick="go('screen-skin-photo')">
+      <div class="t-icon skin"><span>🤳</span></div>
+      <div class="t-body">
+        <h3>传今日皮肤状态照片 <span class="tag tag-skin">护肤</span></h3>
+        <p class="t-meta"><span class="stars"><svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-bronze"/></svg></span><span class="sep">·</span><span>1 张 · 自然光自拍</span></p>
+      </div>
+      <div class="t-right">›</div>
+    </article>
+
+    <article class="task" data-task="lunch" data-stars="1" data-label="上传午饭照片" onclick="go('screen-lunch')">
+      <div class="t-icon slim"><span>🥗</span></div>
+      <div class="t-body">
+        <h3>发 Agent 午饭照片 <span class="tag tag-slim">减肥</span></h3>
+        <p class="t-meta"><span class="stars"><svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-bronze"/></svg></span><span class="sep">·</span><span>1 张 · Agent 估算热量</span></p>
+      </div>
+      <div class="t-right">›</div>
+    </article>
+
+    <article class="task" data-task="art" data-stars="2" data-label="读完艺术画赏析" onclick="go('screen-art')">
+      <div class="t-icon taste"><span>🎨</span></div>
+      <div class="t-body">
+        <h3>看今天的艺术画赏析 <span class="tag tag-taste">审美</span></h3>
+        <p class="t-meta"><span class="stars"><svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-blue"/></svg><svg class="sun-xs" viewBox="0 0 24 24"><use href="#sun-blue"/></svg></span><span class="sep">·</span><span>《星月夜》· 梵高</span></p>
+      </div>
+      <div class="t-right">›</div>
+    </article>
+
+  </div>
+
+  <!-- RESOURCE AREA — by goal -->
+  <div class="sec-title" style="margin-top:12px"><h2>相关资源 · 按目标</h2><span class="link">全部收藏</span></div>
+
+  <!-- AI 时代 -->
+  <div class="goal-res">
+    <div class="goal-head">
+      <div class="left"><span class="dot ai"></span><h3>跟上 AI 时代</h3></div>
+      <span class="g-count">3 条</span>
+    </div>
+    <div class="goal-scroll">
+      <div class="res-tile" onclick="showToast('文章已稍后读 📖')">
+        <div class="pic" style="background-image:url('https://images.unsplash.com/photo-1677691820099-307bdc1d2e9f?w=400')"></div>
+        <span class="kind">深读</span>
+        <h4>GPT-5 多模态上手 30 分钟</h4>
+        <p>为你挑选 · 完读 +2 星</p>
+        <div class="meta">8 min · 新</div>
+      </div>
+      <div class="res-tile" onclick="showToast('工具已加入清单 🔧')">
+        <div class="pic" style="background:linear-gradient(135deg,#EEEBFB,#C6BEF1);color:#fff">🤖</div>
+        <span class="kind">工具</span>
+        <h4>Claude Code · 命令行搭档</h4>
+        <p>PM 也能用起来的 3 个场景</p>
+        <div class="meta">免费 · 7 日试用</div>
+      </div>
+      <div class="res-tile" onclick="showToast('课程已加入书签 📚')">
+        <div class="pic" style="background:linear-gradient(135deg,#F6E7D8,#EAD2B2);color:#fff">📚</div>
+        <span class="kind">知识</span>
+        <h4>Prompt Engineering 入门</h4>
+        <p>15 分钟建立框架</p>
+        <div class="meta">15 min · 新手</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 护肤 -->
+  <div class="goal-res">
+    <div class="goal-head">
+      <div class="left"><span class="dot skin"></span><h3>护肤 · 提升肤质</h3></div>
+      <span class="g-count">3 条</span>
+    </div>
+    <div class="goal-scroll">
+      <div class="res-tile" onclick="showToast('已加入购物清单 🛒')">
+        <div class="pic" style="background:linear-gradient(135deg,#FBE5EC,#F6C9D8);color:#fff">🧴</div>
+        <span class="kind">商品</span>
+        <h4>修护精华 · 维稳之选</h4>
+        <p>针对近 7 天泛红数据</p>
+        <div class="meta">¥289 · 7.6w 人用</div>
+      </div>
+      <div class="res-tile" onclick="showToast('已加入购物清单 🛒')">
+        <div class="pic" style="background:linear-gradient(135deg,#F6E7D8,#EAD2B2);color:#fff">☀️</div>
+        <span class="kind">商品</span>
+        <h4>纯物理防晒 SPF50+</h4>
+        <p>敏感肌友好 · 不泛白</p>
+        <div class="meta">¥218</div>
+      </div>
+      <div class="res-tile" onclick="showToast('文章已稍后读 📖')">
+        <div class="pic" style="background:linear-gradient(135deg,#E8F3EF,#BFDED0);color:#fff">📖</div>
+        <span class="kind">知识</span>
+        <h4>屏障受损修护 7 日方案</h4>
+        <p>皮肤科医生撰写</p>
+        <div class="meta">6 min</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 减肥 -->
+  <div class="goal-res">
+    <div class="goal-head">
+      <div class="left"><span class="dot slim"></span><h3>减肥 · 体态管理</h3></div>
+      <span class="g-count">4 条</span>
+    </div>
+    <div class="goal-scroll">
+      <div class="res-tile" onclick="showToast('已保存到收藏 ❤️')">
+        <div class="pic" style="background-image:url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400')"></div>
+        <span class="kind">餐厅</span>
+        <h4>绿野沙拉 · 400m</h4>
+        <p>鸡胸 + 藜麦 ≈ 520 kcal</p>
+        <div class="meta">★4.7 · ¥45</div>
+      </div>
+      <div class="res-tile" onclick="showToast('已保存到收藏 ❤️')">
+        <div class="pic" style="background-image:url('https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400')"></div>
+        <span class="kind">餐厅</span>
+        <h4>南小馆健康粥 · 620m</h4>
+        <p>低 GI · ≈ 480 kcal</p>
+        <div class="meta">★4.5 · ¥38</div>
+      </div>
+      <div class="res-tile" onclick="showToast('已保存到收藏 ❤️')">
+        <div class="pic" style="background-image:url('https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400')"></div>
+        <span class="kind">餐厅</span>
+        <h4>御膳日料 · 900m</h4>
+        <p>高蛋白刺身套餐</p>
+        <div class="meta">★4.8 · ¥110</div>
+      </div>
+      <div class="res-tile" onclick="showToast('文章已稍后读 📖')">
+        <div class="pic" style="background:linear-gradient(135deg,#E9F3EC,#BFDCC9);color:#fff">🧠</div>
+        <span class="kind">知识</span>
+        <h4>平台期突破 · 三种训练</h4>
+        <p>40 周减脂经验谈</p>
+        <div class="meta">10 min</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提升审美 -->
+  <div class="goal-res" style="margin-bottom:20px">
+    <div class="goal-head">
+      <div class="left"><span class="dot taste"></span><h3>提升审美</h3></div>
+      <span class="g-count">3 条</span>
+    </div>
+    <div class="goal-scroll">
+      <div class="res-tile" onclick="showToast('已加入看展清单 🎨')">
+        <div class="pic" style="background-image:url('https://images.unsplash.com/photo-1578321272176-b7bbc0679853?w=400')"></div>
+        <span class="kind">展览</span>
+        <h4>西岸美术馆 · 印象派到后印象派</h4>
+        <p>梵高真迹两幅</p>
+        <div class="meta">本周末 · ¥150</div>
+      </div>
+      <div class="res-tile" onclick="showToast('已加入约会清单 💕')">
+        <div class="pic" style="background:linear-gradient(135deg,#EEEBFB,#D7D0F5);color:#fff">☕</div>
+        <span class="kind">地点</span>
+        <h4>Blue Bottle · 巨鹿路店</h4>
+        <p>适合二次约会</p>
+        <div class="meta">1.2km · ¥80</div>
+      </div>
+      <div class="res-tile" onclick="showToast('文章已稍后读 📖')">
+        <div class="pic" style="background:linear-gradient(135deg,#F6ECD6,#E6D59E);color:#fff">📝</div>
+        <span class="kind">知识</span>
+        <h4>如何训练自己的"色彩感"</h4>
+        <p>从看展到穿搭</p>
+        <div class="meta">5 min</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- floating IP -->
+  <div class="ip-float" onclick="showToast('Jovida：我在，完成一个就奖励你！')">
+    <img src="ip.png" alt="Jovida">
+  </div>
+</section>
+
+<!-- ======= AI NEWS LIST ======= -->
+<section class="screen" id="screen-ai">
+  <header class="det-head">
+    <button class="back" onclick="go('screen-home')">←</button>
+    <h1>今日 AI 要闻</h1>
+    <span class="reward">☀️☀️ +2</span>
+  </header>
+  <div class="det-intro">
+    <img src="ip.png">
+    <p><b>Jovida</b>：打开就算浏览过了 ✅ 想深挖哪条点进去慢慢看。</p>
+  </div>
+  <ul class="news-list" id="news-list">
+    <!-- populated by JS -->
+  </ul>
+
+  <div class="detail-reco">
+    <h3>读完想深挖</h3>
+    <p class="reco-sub">配套深度文章 · 完读继续 +2 星</p>
+    <div class="goal-scroll" style="margin-top:4px">
+      <div class="res-tile" onclick="showToast('文章已稍后读 📖')">
+        <div class="pic" style="background:linear-gradient(135deg,#EEEBFB,#C6BEF1);color:#fff">🤖</div>
+        <span class="kind">深读</span>
+        <h4>GPT-5 多模态上手 30 分钟</h4>
+        <p>为你挑选</p>
+        <div class="meta">8 min · 新</div>
+      </div>
+      <div class="res-tile" onclick="showToast('文章已稍后读 📖')">
+        <div class="pic" style="background:linear-gradient(135deg,#E0F3ED,#B7DEC9);color:#fff">💻</div>
+        <span class="kind">实测</span>
+        <h4>Claude Code 3 小时实测</h4>
+        <p>开发者视角</p>
+        <div class="meta">12 min</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= NEWS DETAIL ======= -->
+<section class="screen" id="screen-news-detail">
+  <header class="det-head">
+    <button class="back" onclick="go('screen-ai')">←</button>
+    <h1 style="font-size:15px">AI 要闻</h1>
+    <span class="read-tag" style="background:#E4EFD7;color:#5C8944;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700">已读</span>
+  </header>
+  <div id="news-detail-body"></div>
+</section>
+
+<!-- ======= SKINCARE ======= -->
+<section class="screen" id="screen-skincare">
+  <header class="det-head">
+    <button class="back" onclick="go('screen-home')">←</button>
+    <h1>晨间护肤 routine</h1>
+    <span class="reward">☀️☀️ +2</span>
+  </header>
+  <div class="det-intro">
+    <img src="ip.png">
+    <p><b>Jovida</b>：按顺序勾选 6 步即可～</p>
+  </div>
+  <div class="routine" id="routine">
+    <div class="step" onclick="toggleStep(this)"><div class="box">✓</div><div><h4>① 温水洁面</h4><p>30–32°C · 30 秒</p></div></div>
+    <div class="step" onclick="toggleStep(this)"><div class="box">✓</div><div><h4>② 化妆水（保湿型）</h4><p>湿敷 1 分钟</p></div></div>
+    <div class="step" onclick="toggleStep(this)"><div class="box">✓</div><div><h4>③ 抗氧化精华 · 维 C</h4><p>2–3 滴</p></div></div>
+    <div class="step" onclick="toggleStep(this)"><div class="box">✓</div><div><h4>④ 修护精华（泛红）</h4><p>今天脸颊数据偏红</p></div></div>
+    <div class="step" onclick="toggleStep(this)"><div class="box">✓</div><div><h4>⑤ 保湿乳液</h4><p>面部 + 颈部</p></div></div>
+    <div class="step" onclick="toggleStep(this)"><div class="box">✓</div><div><h4>⑥ SPF 50+ 防晒</h4><p>珍珠大小 · 2 指节</p></div></div>
+  </div>
+
+  <div class="detail-reco">
+    <h3>根据你今日肤况</h3>
+    <p class="reco-sub">可以加入 routine 的 2 件单品</p>
+    <div class="goal-scroll" style="margin-top:4px">
+      <div class="res-tile" onclick="showToast('已加入购物清单 🛒')">
+        <div class="pic" style="background:linear-gradient(135deg,#FBE5EC,#F6C9D8);color:#fff">🧴</div>
+        <span class="kind">商品</span><h4>修护精华 · 维稳</h4><p>对应你的泛红数据</p><div class="meta">¥289</div>
+      </div>
+      <div class="res-tile" onclick="showToast('已加入购物清单 🛒')">
+        <div class="pic" style="background:linear-gradient(135deg,#F6E7D8,#EAD2B2);color:#fff">☀️</div>
+        <span class="kind">商品</span><h4>纯物理防晒 SPF50+</h4><p>敏感肌友好</p><div class="meta">¥218</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= CRUSH ======= -->
+<section class="screen" id="screen-crush">
+  <header class="det-head">
+    <button class="back" onclick="go('screen-home')">←</button>
+    <h1>和 crush 的聊天</h1>
+    <span class="reward">☀️☀️☀️ +3</span>
+  </header>
+  <div class="det-intro">
+    <img src="ip.png">
+    <p><b>Jovida</b>：上传今天的聊天截图，我帮你看节奏、话题、情绪 💌</p>
+  </div>
+  <label class="uploader" id="crush-upload">
+    <input type="file" accept="image/*" multiple onchange="handleUpload(this,'crush')">
+    <div class="ico">📸</div>
+    <b>上传聊天截图</b>
+    <span>可多选 · 只在本地预览</span>
+  </label>
+  <div id="crush-result" style="display:none"></div>
+
+  <div class="detail-reco">
+    <h3>适合第二次见面</h3>
+    <p class="reco-sub">根据你俩聊过的话题挑的</p>
+    <div class="goal-scroll" style="margin-top:4px">
+      <div class="res-tile" onclick="showToast('已加入约会清单 💕')">
+        <div class="pic" style="background:linear-gradient(135deg,#EEEBFB,#D7D0F5);color:#fff">☕</div>
+        <span class="kind">咖啡</span><h4>Blue Bottle · 巨鹿路店</h4><p>他说过喜欢咖啡</p><div class="meta">1.2km · ¥80</div>
+      </div>
+      <div class="res-tile" onclick="showToast('已加入约会清单 💕')">
+        <div class="pic" style="background:linear-gradient(135deg,#F6ECD6,#E6D59E);color:#fff">📚</div>
+        <span class="kind">书店</span><h4>读库书店 · 新天地</h4><p>边逛边聊</p><div class="meta">2.1km · 免费</div>
+      </div>
+      <div class="res-tile" onclick="showToast('已加入约会清单 💕')">
+        <div class="pic" style="background:linear-gradient(135deg,#E0EAF3,#B8CCE0);color:#fff">🖼️</div>
+        <span class="kind">展览</span><h4>昊美术馆 · 当代展</h4><p>他感兴趣的艺术家</p><div class="meta">4.3km · ¥128</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= SKIN PHOTO ======= -->
+<section class="screen" id="screen-skin-photo">
+  <header class="det-head">
+    <button class="back" onclick="go('screen-home')">←</button>
+    <h1>每日皮肤状态</h1>
+    <span class="reward">☀️ +1</span>
+  </header>
+  <div class="det-intro">
+    <img src="ip.png">
+    <p><b>Jovida</b>：自然光下一张正面自拍 🤳</p>
+  </div>
+  <label class="uploader" id="skin-upload">
+    <input type="file" accept="image/*" onchange="handleUpload(this,'skin')">
+    <div class="ico">🤳</div><b>上传今日自拍</b><span>自然光 · 未化妆</span>
+  </label>
+  <div id="skin-result" style="display:none"></div>
+
+  <div class="detail-reco">
+    <h3>本周泛红 · 对症单品</h3>
+    <p class="reco-sub">2 款面膜对比</p>
+    <div class="goal-scroll" style="margin-top:4px">
+      <div class="res-tile" onclick="showToast('已加入购物清单 🛒')">
+        <div class="pic" style="background:linear-gradient(135deg,#E8F3EF,#BFDED0);color:#fff">🌿</div>
+        <span class="kind">面膜</span><h4>雅漾 · 舒缓面膜</h4><p>温泉水维稳</p><div class="meta">¥158 / 5 片</div>
+      </div>
+      <div class="res-tile" onclick="showToast('已加入购物清单 🛒')">
+        <div class="pic" style="background:linear-gradient(135deg,#FBE5EC,#F6C9D8);color:#fff">💧</div>
+        <span class="kind">面膜</span><h4>理肤泉 · B5 急救</h4><p>修护屏障</p><div class="meta">¥228 / 5 片</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= LUNCH ======= -->
+<section class="screen" id="screen-lunch">
+  <header class="det-head">
+    <button class="back" onclick="go('screen-home')">←</button>
+    <h1>今日午饭</h1>
+    <span class="reward">☀️ +1</span>
+  </header>
+  <div class="det-intro">
+    <img src="ip.png">
+    <p><b>Jovida</b>：拍一下 Agent 估热量、蛋白质，看看搭不搭减肥目标 🍽️</p>
+  </div>
+  <label class="uploader" id="lunch-upload">
+    <input type="file" accept="image/*" onchange="handleUpload(this,'lunch')">
+    <div class="ico">🥗</div><b>上传午饭照片</b><span>吃之前拍更准</span>
+  </label>
+  <div id="lunch-result" style="display:none"></div>
+
+  <div class="detail-reco">
+    <h3>要不要换家餐厅？</h3>
+    <p class="reco-sub">公司附近 3 家 &lt;700 kcal</p>
+    <div class="goal-scroll" style="margin-top:4px">
+      <div class="res-tile" onclick="showToast('已保存到收藏 ❤️')">
+        <div class="pic" style="background-image:url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400')"></div>
+        <span class="kind">餐厅</span><h4>绿野沙拉 · 400m</h4><p>鸡胸藜麦 ≈ 520 kcal</p><div class="meta">★4.7 · ¥45</div>
+      </div>
+      <div class="res-tile" onclick="showToast('已保存到收藏 ❤️')">
+        <div class="pic" style="background-image:url('https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400')"></div>
+        <span class="kind">餐厅</span><h4>南小馆 · 620m</h4><p>低 GI · ≈ 480 kcal</p><div class="meta">★4.5 · ¥38</div>
+      </div>
+      <div class="res-tile" onclick="showToast('已保存到收藏 ❤️')">
+        <div class="pic" style="background-image:url('https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400')"></div>
+        <span class="kind">餐厅</span><h4>御膳日料 · 900m</h4><p>刺身套餐 ≈ 560 kcal</p><div class="meta">★4.8 · ¥110</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= ART ======= -->
+<section class="screen" id="screen-art">
+  <header class="det-head">
+    <button class="back" onclick="go('screen-home')">←</button>
+    <h1>今日艺术赏析</h1>
+    <span class="reward">☀️☀️ +2</span>
+  </header>
+  <div class="art-hero">
+    <img src="https://images.unsplash.com/photo-1578926375605-eaf7559b1458?w=800" alt="">
+    <div class="caption">
+      <h2>《星月夜》</h2>
+      <p>文森特·梵高 · 1889 · 现代艺术博物馆</p>
+    </div>
+  </div>
+  <div class="art-body" id="art-body">
+    <p>1889 年 6 月，梵高在法国南部的圣雷米疗养院里，从一扇铁窗看出去。他把看到的夜空画了下来——但那不是他真实看到的样子，而是他脑子里旋转的夜。</p>
+    <p class="pull">"看星星总让我做梦。"</p>
+    <p>画面里有 11 颗星星、一轮月亮、一个旋涡。前景是一棵火焰般的柏树，中景是熟睡的村庄，远处是阿尔卑斯山。柏树在西方传统里代表死亡，但在这幅画里，它像一座桥，把地面和天空连了起来。</p>
+    <p>你盯着它看越久，越觉得整幅画在动——这就是梵高笔触的魔力。他用的是"厚涂法"，颜料堆起来有指甲盖那么厚。</p>
+    <p class="pull">"表达内在的情感，而不是冷冰冰地复制眼前。"</p>
+    <p>——梵高在给弟弟提奥的信里这样写。这是他从印象派走向"后印象派"的分水岭：画家不再只是观察者，而是参与者，把情绪揉进颜料里。</p>
+    <p>下次你再看这幅画，试着问自己：如果我今晚也有一片星空，我会怎么画？</p>
+    <p style="color:var(--ink-3);font-size:12px;text-align:center;margin-top:16px">— 读到这里，任务完成 🌟 —</p>
+  </div>
+
+  <div class="detail-reco">
+    <h3>上海 2 场值得看</h3>
+    <p class="reco-sub">从屏幕走到现场</p>
+    <div class="goal-scroll" style="margin-top:4px">
+      <div class="res-tile" onclick="showToast('已加入看展清单 🎨')">
+        <div class="pic" style="background-image:url('https://images.unsplash.com/photo-1578321272176-b7bbc0679853?w=400')"></div>
+        <span class="kind">展览</span><h4>西岸美术馆</h4><p>印象派到后印象派 · 梵高两幅</p><div class="meta">本周末 · ¥150</div>
+      </div>
+      <div class="res-tile" onclick="showToast('已加入看展清单 🎨')">
+        <div class="pic" style="background-image:url('https://images.unsplash.com/photo-1577083552431-6e5fd01988ec?w=400')"></div>
+        <span class="kind">展览</span><h4>昊美术馆</h4><p>当代绘画大展</p><div class="meta">至 5/10 · ¥128</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="read-progress">
+    <span class="label" id="art-progress-label">阅读进度 0%</span>
+    <div class="bar"><div class="f" id="art-progress-fill"></div></div>
+  </div>
+</section>
+
+<!-- ======= JAR ======= -->
+<section class="screen jar-screen" id="screen-jar">
+  <div class="jar-top">
+    <button class="back" onclick="go('screen-home')">←</button>
+    <h1>洞悉</h1>
+    <span class="month-pill">四月 ▾</span>
+  </div>
+  <div class="jar-wrap">
+    <div class="jar-lid"></div>
+    <div class="jar-body"><div class="jar-fill" id="jar-fill"></div></div>
+  </div>
+  <div class="jar-stats">
+    <div class="cols">
+      <div class="col">
+        <svg class="icn" viewBox="0 0 48 48"><use href="#sun-gold"/></svg>
+        <b>完美一天</b><div class="num">×<span id="perfect-count">0</span></div>
+      </div>
+      <div class="col blue">
+        <svg class="icn" viewBox="0 0 48 48"><use href="#sun-blue"/></svg>
+        <b>美好一天</b><div class="num">×<span id="good-count">14</span></div>
+      </div>
+      <div class="col bronze">
+        <svg class="icn" viewBox="0 0 48 48"><use href="#sun-bronze"/></svg>
+        <b>奈斯一天</b><div class="num">×<span id="nice-count">4</span></div>
+      </div>
+    </div>
+    <div class="freq" id="freq-bars"></div>
+    <div class="caption">月度小太阳频率</div>
+  </div>
+  <div class="jar-stats" style="margin-top:10px">
+    <div style="display:flex;gap:10px;align-items:center">
+      <img src="ip.png" style="width:42px;height:42px;border-radius:50%;background:#FFF6E1">
+      <div style="flex:1">
+        <b style="font-size:13px">Jovida 的话</b>
+        <p style="margin:3px 0 0;font-size:12px;color:var(--ink-2);line-height:1.5">
+          这周连胜 <b style="color:#E8671B">7 天</b>，护肤这条线最稳。明天要不要挑一个 ☀️☀️☀️ 的任务冲一下"完美一天"？
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<!-- SVG symbols -->
+<svg style="display:none">
+  <defs>
+    <symbol id="sun-gold" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="12" fill="#F5B53A"/>
+      <g fill="#F5B53A">
+        <path d="M24 4 L26 12 L22 12 Z"/><path d="M24 44 L26 36 L22 36 Z"/>
+        <path d="M4 24 L12 22 L12 26 Z"/><path d="M44 24 L36 22 L36 26 Z"/>
+        <path d="M10 10 L16 14 L14 16 Z"/><path d="M38 10 L32 14 L34 16 Z"/>
+        <path d="M10 38 L16 34 L14 32 Z"/><path d="M38 38 L32 34 L34 32 Z"/>
+      </g>
+      <circle cx="20" cy="22" r="1.6" fill="#2B2320"/><circle cx="28" cy="22" r="1.6" fill="#2B2320"/>
+      <path d="M20 27 Q24 30 28 27" stroke="#2B2320" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <circle cx="18" cy="26" r="1.2" fill="#F28CA7" opacity=".6"/><circle cx="30" cy="26" r="1.2" fill="#F28CA7" opacity=".6"/>
+    </symbol>
+    <symbol id="sun-blue" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="12" fill="#B8D9E6"/>
+      <g fill="#B8D9E6">
+        <path d="M24 4 L26 12 L22 12 Z"/><path d="M24 44 L26 36 L22 36 Z"/>
+        <path d="M4 24 L12 22 L12 26 Z"/><path d="M44 24 L36 22 L36 26 Z"/>
+        <path d="M10 10 L16 14 L14 16 Z"/><path d="M38 10 L32 14 L34 16 Z"/>
+        <path d="M10 38 L16 34 L14 32 Z"/><path d="M38 38 L32 34 L34 32 Z"/>
+      </g>
+      <circle cx="20" cy="22" r="1.6" fill="#2B2320"/><circle cx="28" cy="22" r="1.6" fill="#2B2320"/>
+      <path d="M20 27 Q24 29 28 27" stroke="#2B2320" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="sun-bronze" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="12" fill="#C9925A"/>
+      <g fill="#C9925A">
+        <path d="M24 4 L26 12 L22 12 Z"/><path d="M24 44 L26 36 L22 36 Z"/>
+        <path d="M4 24 L12 22 L12 26 Z"/><path d="M44 24 L36 22 L36 26 Z"/>
+        <path d="M10 10 L16 14 L14 16 Z"/><path d="M38 10 L32 14 L34 16 Z"/>
+        <path d="M10 38 L16 34 L14 32 Z"/><path d="M38 38 L32 34 L34 32 Z"/>
+      </g>
+      <circle cx="20" cy="22" r="1.6" fill="#2B2320"/><circle cx="28" cy="22" r="1.6" fill="#2B2320"/>
+      <path d="M20 28 Q24 26 28 28" stroke="#2B2320" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+const state = {
+  streak: 7,
+  starsTotal: 18,
+  doneToday: 0,
+  gotStarsToday: 0,
+  jarStars: [
+    ...Array(14).fill(0).map(_=>({color:'blue'})),
+    ...Array(4).fill(0).map(_=>({color:'bronze'}))
+  ],
+  tasksDone: {},
+  newsRead: new Set(),
+  skincareDone: new Set(),
+  artProgress: 0,
+};
+
+const newsData = [
+  {
+    id:0,
+    title:'GPT-5 全量开放 · 上下文窗口扩至 2M',
+    summary:'OpenAI 今日宣布 GPT-5 对 Plus 用户全量开放，多模态能力全面升级',
+    source:'36氪',
+    time:'2 min · 今日',
+    img:'https://images.unsplash.com/photo-1677691820099-307bdc1d2e9f?w=800',
+    body:`
+      <p>OpenAI 在今天凌晨的活动上宣布，GPT-5 已向所有 ChatGPT Plus 用户全量开放，不再需要排队。这次更新最值得关注的是上下文窗口直接扩到 2M tokens——意味着你可以一次性丢进去一整本书、或是一个中型项目的完整代码库让它帮你分析。</p>
+      <p>另一个重点是多模态。GPT-5 现在支持原生视频理解，不再是"先提取帧，再看图"的流程，而是像人一样"看视频"。对视频会议总结、教程分析这类场景来说是质变。</p>
+      <p>价格方面，输入每百万 tokens $2.5，输出 $10，约为 GPT-4 Turbo 的 60%。Anthropic 和 Google 估计会在接下来几周做回应。</p>
+    `
+  },
+  {
+    id:1,
+    title:'Claude Sonnet 4.6 · 编码能力再次登顶',
+    summary:'SWE-bench 77.3%，在 Cursor 和 Claude Code 中默认启用',
+    source:'Anthropic 官方',
+    time:'3 min · 今日',
+    img:'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800',
+    body:`
+      <p>Anthropic 今天发布 Claude Sonnet 4.6，在 SWE-bench Verified 上拿到 77.3% 的成绩，比前一代 4.5 提升 6 个百分点，稳坐当前编码能力第一的位置。</p>
+      <p>配套更新的还有官方的 Claude Code 命令行工具，以及和 Cursor 的深度集成——Cursor 宣布 Sonnet 4.6 现在是它的默认模型。对独立开发者和小团队来说，编码工作流又可以升一档了。</p>
+      <p>Anthropic 还提到，Sonnet 4.6 在 agentic 任务上有明显改进：能连续使用 50+ 个工具调用而不迷路，这对 MCP 生态是实打实的利好。</p>
+    `
+  },
+  {
+    id:2,
+    title:'Gemini 3 Pro · 视频推理突破',
+    summary:'Google 放出 Gemini 3 Pro，可对 1 小时长视频做逐帧推理',
+    source:'DeepMind Blog',
+    time:'2 min · 昨日',
+    img:'https://images.unsplash.com/photo-1555255707-c07966088b7b?w=800',
+    body:`
+      <p>Gemini 3 Pro 最大的卖点是视频推理：它可以对一小时的视频做逐帧理解，而不是像之前那样只采样几帧。DeepMind 的 demo 里甚至展示了它能从体育比赛录像里精确定位犯规瞬间并解释规则。</p>
+      <p>对创作者来说，Gemini 3 Pro 意味着可以把"整理一段 1 小时讲座的关键时间点和摘要"变成一个 API call 就能搞定的事。</p>
+      <p>Vertex AI 上已经可以用了，但上下文窗口目前是 1M，OpenAI 的 2M 暂时领先一截。</p>
+    `
+  },
+  {
+    id:3,
+    title:'Figma 发布 Make · 设计直接生成可跑应用',
+    summary:'Figma Config 大会亮点：从草图到前端代码一键落地',
+    source:'Figma Blog',
+    time:'3 min · 前天',
+    img:'https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=800',
+    body:`
+      <p>Figma Config 最大的新闻是 Figma Make——它可以把你在 Figma 里画的 UI 直接生成一个可运行的 Web 应用，支持 React 输出，组件和 Tailwind 样式都是现成的。</p>
+      <p>这对 PM 出身的人是特别大的利好：原来需要工程师做的"demo 验证"环节，现在自己就能搞定一轮。</p>
+      <p>配套的还有 Figma 内置的 AI 角色，可以直接在 Figma 里和 AI 协作迭代设计稿。</p>
+    `
+  },
+  {
+    id:4,
+    title:'国内 · 通义千问 Max 登顶中文评测榜',
+    summary:'MMLU 中文 85.9，阿里云同步上线 API 免费体验',
+    source:'量子位',
+    time:'4 min · 前天',
+    img:'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=800',
+    body:`
+      <p>通义千问 Max 在 MMLU 中文上拿到 85.9 分，超越 GPT-4 Turbo 和 Claude 3.5 Sonnet，是中文评测榜当前第一。</p>
+      <p>阿里云同步开放 API 免费体验，每天 100 万 tokens 的额度，对国内开发者和企业应用来说是实打实的礼物。</p>
+      <p>值得注意的是，通义千问 Max 在代码能力上仍然和 GPT-5、Claude 4.6 有差距，但中文文本任务上已经是国内第一梯队的稳态表现。</p>
+    `
+  }
+];
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  el.scrollTop = 0;
+  if(id==='screen-jar') renderJar();
+}
+
+let toastTimer;
+function showToast(msg){
+  let t = document.getElementById('toast');
+  if(!t){
+    t = document.createElement('div');t.id='toast';t.className='toast';
+    document.getElementById('phone').appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function completeTask(taskKey){
+  if(state.tasksDone[taskKey]) return;
+  state.tasksDone[taskKey]=true;
+  const taskEl = document.querySelector(`.task[data-task="${taskKey}"]`);
+  const stars = parseInt(taskEl.dataset.stars,10);
+  const label = taskEl.dataset.label;
+  taskEl.classList.add('done');
+  state.doneToday += 1;
+  state.gotStarsToday += stars;
+  state.starsTotal += stars;
+  state.streak += (state.doneToday===1 ? 1 : 0);
+
+  let color = 'blue';
+  if(stars===3) color='gold';
+  if(stars===1) color='bronze';
+  for(let i=0;i<stars;i++) state.jarStars.push({color});
+
+  document.getElementById('done-count').textContent = state.doneToday;
+  document.getElementById('remain-count').textContent = 6-state.doneToday;
+  document.getElementById('got-stars').textContent = state.gotStarsToday;
+  document.getElementById('progress-fill').style.width = (state.doneToday/6*100)+'%';
+  document.getElementById('streak-num').textContent = state.streak;
+  document.getElementById('star-total').textContent = state.starsTotal;
+  document.getElementById('streak-hint').textContent = '连胜 '+state.streak+' 天';
+
+  flyStars(taskEl, stars, color);
+  fireConfetti();
+  showToast(`${label} · +${stars} ☀️`);
+  updateNowCard();
+}
+
+/* Now hero auto-rotation — primary suggestion based on what's still open */
+const nowQueue = [
+  {key:'skincare', icon:'🧴', title:'先来一套晨间护肤', reason:'8:15 刚起床，现在做完再吃早饭状态最对；今天脸颊数据偏红，routine 里 Jovida 给你加了修护精华那一步。', meta:'6 步 · 约 4 分钟', stars:2, cta:'开始 routine →', go:'screen-skincare'},
+  {key:'crush', icon:'💌', title:'聊天记录给我看看', reason:'昨晚你俩聊到很晚 💬 趁记忆新鲜，传今天的截图我帮你盘一下节奏和话题，☀️☀️☀️ 今日最高分。', meta:'上传 · 3 分钟', stars:3, cta:'上传聊天截图 →', go:'screen-crush'},
+  {key:'skin-photo', icon:'🤳', title:'顺手一张皮肤自拍', reason:'洗完脸护完肤，光线也好，拍一张存进皮肤日记，长期看趋势最准。', meta:'1 张 · 30 秒', stars:1, cta:'拍 / 上传 →', go:'screen-skin-photo'},
+  {key:'ai-news', icon:'📰', title:'花 4 分钟刷今天 AI', reason:'上班路上或早饭时间都可以，进去就算完成，边读边长见识。', meta:'5 条 · 4 分钟', stars:2, cta:'打开 AI 要闻 →', go:'screen-ai'},
+  {key:'lunch', icon:'🥗', title:'中午拍一下午饭', reason:'减脂期坚持记录，Jovida 帮你估热量；吃之前拍更准。', meta:'1 张 · Agent 估算', stars:1, cta:'上传午饭 →', go:'screen-lunch'},
+  {key:'art', icon:'🎨', title:'睡前看一幅名画', reason:'今天给你挑了梵高《星月夜》—— 2 分钟读完，放松又涨审美。', meta:'《星月夜》· 4 分钟', stars:2, cta:'打开赏析 →', go:'screen-art'},
+];
+
+function updateNowCard(){
+  const nh = document.getElementById('now-hero');
+  const next = nowQueue.find(q => !state.tasksDone[q.key]);
+  if(!next){
+    nh.classList.add('done');
+    nh.querySelector('#now-tag').textContent = '🏆 NOW · 完美一天达成';
+    nh.querySelector('#now-title').textContent = '全部搞定！今天满分 🎉';
+    nh.querySelector('#now-reason').textContent = '6 个任务都完成了，你刚解锁一颗金色小太阳。去罐子里看看吧。';
+    nh.querySelector('#now-meta').innerHTML = '';
+    const cta = nh.querySelector('#now-cta');
+    cta.textContent = '查看星星罐 →';
+    cta.onclick = ()=>go('screen-jar');
+    return;
+  }
+  nh.classList.remove('done');
+  nh.querySelector('#now-tag').textContent = '⚡ NOW · 现在就做这个';
+  nh.querySelector('#now-title').textContent = next.title;
+  nh.querySelector('#now-reason').textContent = next.reason;
+  let starSvg = '';
+  for(let i=0;i<next.stars;i++){
+    const sym = next.stars===3?'sun-gold':next.stars===1?'sun-bronze':'sun-blue';
+    starSvg += `<svg class="sun-xs" viewBox="0 0 24 24"><use href="#${sym}"/></svg>`;
+  }
+  nh.querySelector('#now-meta').innerHTML = `${starSvg}<span class="dot">·</span><span>${next.meta}</span>`;
+  const cta = nh.querySelector('#now-cta');
+  cta.textContent = next.cta;
+  cta.onclick = ()=>go(next.go);
+}
+
+function flyStars(fromEl, n, color){
+  const rect = fromEl.getBoundingClientRect();
+  const jarPill = document.querySelector('.pill.jar');
+  const jarRect = jarPill.getBoundingClientRect();
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const star = document.createElement('div');
+      star.className='star-fly';
+      const svgId = color==='gold'?'#sun-gold':color==='bronze'?'#sun-bronze':'#sun-blue';
+      star.innerHTML = `<svg viewBox="0 0 48 48" width="26" height="26"><use href="${svgId}"/></svg>`;
+      star.style.left = (rect.left + rect.width/2 - 13) + 'px';
+      star.style.top = (rect.top + rect.height/2 - 13) + 'px';
+      star.style.transition = 'all .9s cubic-bezier(.45,-0.2,.3,1.2)';
+      document.body.appendChild(star);
+      requestAnimationFrame(()=>{
+        star.style.left = (jarRect.left + jarRect.width/2 - 13) + 'px';
+        star.style.top = (jarRect.top + jarRect.height/2 - 13) + 'px';
+        star.style.transform = 'scale(.6) rotate(180deg)';
+        star.style.opacity = '0.3';
+      });
+      setTimeout(()=>{
+        star.remove();
+        jarPill.animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],
+          {duration:350,easing:'cubic-bezier(.2,.8,.2,1)'});
+      }, 900);
+    }, i*120);
+  }
+}
+
+function fireConfetti(){
+  const colors=['#F5B53A','#B8D9E6','#E08CA0','#7AB58B','#7C6CE0','#FF7A59'];
+  for(let i=0;i<26;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    const startX = window.innerWidth/2 + (Math.random()-0.5)*60;
+    c.style.left = startX+'px';
+    c.style.top = (window.innerHeight*0.35)+'px';
+    document.body.appendChild(c);
+    const dx = (Math.random()-0.5)*window.innerWidth*0.8;
+    const dy = -Math.random()*220 - 60;
+    const rot = (Math.random()-0.5)*720;
+    c.animate([
+      {transform:'translate(0,0) rotate(0)',opacity:1},
+      {transform:`translate(${dx}px,${dy}px) rotate(${rot/2}deg)`,opacity:1,offset:.4},
+      {transform:`translate(${dx*1.2}px,${window.innerHeight*0.4}px) rotate(${rot}deg)`,opacity:0}
+    ], {duration:1400+Math.random()*400,easing:'cubic-bezier(.3,.7,.3,1)'});
+    setTimeout(()=>c.remove(),1800);
+  }
+}
+
+/* ===== news ===== */
+function renderNewsList(){
+  const list = document.getElementById('news-list');
+  list.innerHTML = newsData.map(n => `
+    <li class="news ${state.newsRead.has(n.id)?'read':''}" onclick="openNews(${n.id})">
+      <div class="thumb" style="background-image:url('${n.img}')"></div>
+      <div class="info">
+        <h4>${n.title}</h4>
+        <div class="row">
+          <span>${n.time} · ${n.source}</span>
+          ${state.newsRead.has(n.id) ? '<span class="read-tag">已读</span>' : '<span style="color:var(--ai);font-weight:700">阅读 →</span>'}
+        </div>
+      </div>
+    </li>
+  `).join('');
+}
+
+function openAi(){
+  if(!state.tasksDone['ai-news']){
+    completeTask('ai-news');
+  }
+  go('screen-ai');
+}
+
+function openNews(idx){
+  const n = newsData[idx];
+  const body = document.getElementById('news-detail-body');
+  body.innerHTML = `
+    <div class="news-hero"><img src="${n.img}" alt=""></div>
+    <div class="news-article">
+      <h1>${n.title}</h1>
+      <p class="byline">${n.source} · ${n.time}</p>
+      ${n.body}
+    </div>
+  `;
+  state.newsRead.add(idx);
+  go('screen-news-detail');
+  renderNewsList();
+}
+
+function toggleStep(el){
+  if(!el.classList.contains('done')){
+    el.classList.add('done');
+    state.skincareDone.add(el);
+    if(state.skincareDone.size===6) completeTask('skincare');
+    else showToast(`完成 ${state.skincareDone.size}/6`);
+  }
+}
+
+const feedbacks = {
+  crush:{
+    title:'Agent 的建议',
+    body:`<b>节奏：</b>你今天主动回复了 4 条，他回了 5 条，节奏对等 👍<br><b>话题：</b>聊到周末时他提到"想一起看展"，可以接这茬。<br><b>一句建议：</b>今晚可以发一张下班路上的随手照，开新场景比问"在吗？"自然得多。`
+  },
+  skin:{
+    title:'今日皮肤日记',
+    body:`<b>泛红：</b>比昨天 <b style="color:#7AB58B">↓ 12%</b>，近 7 天趋势向好<br><b>油分：</b>T 区偏油，建议下午补吸油纸<br><b>建议：</b>今晚加一次芦荟胶湿敷`
+  },
+  lunch:{
+    title:'营养估算',
+    body:`<b>热量：</b>约 <b>620 kcal</b>（良好 ✅）<br><b>蛋白：</b>34g · 碳水：58g · 脂肪：22g<br><b>建议：</b>晚餐建议清淡一些 🥬`
+  }
+};
+function handleUpload(input, kind){
+  const files = Array.from(input.files||[]).slice(0,6);
+  if(!files.length) return;
+  const box = document.getElementById(kind+'-result');
+  box.style.display='block';
+  const previews = files.map(f=>{
+    const url = URL.createObjectURL(f);
+    return `<div class="cell" style="background-image:url('${url}')"></div>`;
+  }).join('');
+  box.innerHTML = `
+    <div class="uploaded">
+      <div class="preview-grid">${previews}${Array(Math.max(0,3-files.length)).fill('<div class="cell" style="background:#F5ECDD"></div>').join('')}</div>
+      <div class="feedback">
+        <img src="ip.png">
+        <div class="text"><b>${feedbacks[kind].title}</b><br>${feedbacks[kind].body}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById(kind+'-upload').style.display='none';
+  const taskMap = {crush:'crush',skin:'skin-photo',lunch:'lunch'};
+  completeTask(taskMap[kind]);
+}
+
+const artScreen = document.getElementById('screen-art');
+artScreen.addEventListener('scroll', ()=>{
+  const max = artScreen.scrollHeight - artScreen.clientHeight;
+  const pct = Math.min(100, Math.round(artScreen.scrollTop/max*100));
+  document.getElementById('art-progress-label').textContent = '阅读进度 '+pct+'%';
+  document.getElementById('art-progress-fill').style.width = pct+'%';
+  if(pct>=92 && !state.tasksDone['art']) completeTask('art');
+});
+
+function renderJar(){
+  const fill = document.getElementById('jar-fill');
+  fill.innerHTML = '';
+  state.jarStars.slice().forEach(s=>{
+    const d = document.createElement('div');
+    d.innerHTML = `<svg class="star-ico ${s.color}" viewBox="0 0 48 48" style="--r:${(Math.random()-0.5)*60}deg"><use href="#sun-${s.color}"/></svg>`;
+    fill.appendChild(d.firstChild);
+  });
+  const g = state.jarStars.filter(s=>s.color==='gold').length;
+  const b = state.jarStars.filter(s=>s.color==='blue').length;
+  const bz = state.jarStars.filter(s=>s.color==='bronze').length;
+  document.getElementById('perfect-count').textContent = g;
+  document.getElementById('good-count').textContent = b;
+  document.getElementById('nice-count').textContent = bz;
+  const freq = document.getElementById('freq-bars');
+  freq.innerHTML = '';
+  const today = 22;
+  for(let i=1;i<=30;i++){
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    if(i>today){ bar.classList.add('muted'); bar.style.height='20%'; }
+    else{
+      bar.style.height = (30 + Math.random()*70)+'%';
+      const r = Math.random();
+      if(r<0.08) bar.classList.add('g');
+      else if(r<0.28) bar.classList.add('b');
+    }
+    freq.appendChild(bar);
+  }
+}
+
+renderNewsList();
+updateNowCard();
+</script>
+</body>
+</html>
